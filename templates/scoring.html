@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Scoring — Study Tracker</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f4f7fb; color: #333; }
+        nav { background: #35518b; padding: 12px 24px; display: flex; gap: 20px; align-items: center; }
+        nav a { color: white; text-decoration: none; font-size: 14px; }
+        nav a:first-child { font-weight: bold; font-size: 16px; }
+        .container { max-width: 600px; margin: 40px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 10px; padding: 28px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        h2 { color: #35518b; margin-bottom: 20px; }
+        label { font-weight: bold; font-size: 13px; display: block; margin-bottom: 5px; margin-top: 14px; color: #35518b; }
+        input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+        .btn { background: #35518b; color: white; padding: 12px; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; width: 100%; margin-top: 20px; }
+        .btn:hover { background: #263d6b; }
+        .result { display: none; text-align: center; }
+        .score-circle { width: 120px; height: 120px; border-radius: 50%; background: #35518b; color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; flex-direction: column; }
+        .score-circle .num { font-size: 36px; font-weight: bold; }
+        .score-circle .lbl { font-size: 12px; opacity: 0.85; }
+        .message { font-size: 15px; color: #555; margin-top: 10px; }
+        footer { text-align: center; padding: 24px; color: #888; font-size: 12px; margin-top: 40px; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="/">📚 StudyTracker</a>
+        <a href="/add_student">Add Student</a>
+        <a href="/scoring_student">Scoring</a>
+        <a href="/add_study_hours">Add Hours</a>
+        <a href="/about">About</a>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <h2>📊 Check Student Score</h2>
+
+            <label>Maths Marks</label>
+            <input type="number" id="maths" placeholder="e.g. 85">
+
+            <label>Science Marks</label>
+            <input type="number" id="science" placeholder="e.g. 72">
+
+            <button class="btn" onclick="getScore()">Calculate Score</button>
+        </div>
+
+        <div class="card result" id="result">
+            <div class="score-circle">
+                <span class="num" id="scoreNum">0</span>
+                <span class="lbl">out of 50</span>
+            </div>
+            <p class="message" id="scoreMsg"></p>
+        </div>
+    </div>
+
+    <footer>📚 Study Tracker | Built by Harshil Bisen</footer>
+
+    <script>
+        function getScore() {
+            var maths = parseInt(document.getElementById('maths').value);
+            var science = parseInt(document.getElementById('science').value);
+
+            if (!maths || !science) { alert('Please enter both marks.'); return; }
+
+            fetch('/scoring_student', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({maths: maths, science: science})
+            })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('result').style.display = 'block';
+                document.getElementById('scoreNum').textContent = data.score;
+                document.getElementById('scoreMsg').textContent = data.message;
+                document.getElementById('result').scrollIntoView({behavior:'smooth'});
+            });
+        }
+    </script>
+</body>
+</html>
